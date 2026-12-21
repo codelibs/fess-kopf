@@ -129,7 +129,7 @@ Configure Fess KOPF using the `kopf_external_settings.json` file:
   "location": "",
   "opensearch_root_path": "",
   "with_credentials": false,
-  "theme": "fess",
+  "theme": "auto",
   "refresh_rate": 5000
 }
 ```
@@ -141,16 +141,19 @@ Configure Fess KOPF using the `kopf_external_settings.json` file:
   `http://localhost:9200` when running `npm run dev`.
 - **opensearch_root_path**: OpenSearch root path (default: "")
 - **with_credentials**: Include credentials in cross-origin requests (default: false)
-- **theme**: UI theme (`fess`, `light`, `dark`)
+- **theme**: UI theme (`auto`, `fess`, `light`, `dark`)
 - **refresh_rate**: Cluster information refresh interval in milliseconds
 
 ### Themes
 
-- `fess` (default) - light interface
+- `auto` (shipped) - follows the operating system's light or dark setting, as
+  the Fess admin console does, and changes with it while the page is open
+- `fess` - light interface (the default when the file cannot be read)
 - `light` - light interface
 - `dark` - dark interface
 
-`dark` selects the dark palette; `fess` and `light` are both the light one.
+`dark` selects the dark palette, and `auto` selects it while the operating
+system prefers dark; `fess` and `light` are both the light one.
 
 The palette is deliberately not a free choice. kopf renders inside an iframe in
 the Fess admin dashboard, so the canvas (`#f4f6f9`), the dark chrome (`#343a40`)

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- **The dashboard follows the Fess admin console's light or dark setting.** The
+  console has followed the operating system's colour scheme since Fess 15.10,
+  but kopf stayed on the light palette, so a dark console showed a light block
+  where the cluster view is. The shipped `kopf_external_settings.json` now
+  sets `"theme": "auto"`, which uses the dark palette while the operating
+  system prefers dark and switches with it. `fess` and `light` stay light and
+  `dark` stays dark, so a customised file keeps its choice
+
 ## [15.10.0] - 2026
 
 ### Changed
