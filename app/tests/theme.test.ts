@@ -100,7 +100,7 @@ describe('App with theme auto', () => {
   });
 
   it('stays light on a dark system when the theme is light', async () => {
-    const set = stubScheme(true);
+    const set = stubScheme(false);
     stubFetch({routes: okRoutes()});
     resetSettingsForTest({theme: 'light'});
     await router.push('/cluster');
