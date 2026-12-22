@@ -159,6 +159,32 @@ export function themeOverrides(p: Palette): GlobalThemeOverrides {
   };
 }
 
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/**
+ * `dark` is dark. `auto` follows the operating system, as the Fess admin
+ * console around the iframe does. `fess` and `light` are the light palette.
+ */
+export function isDark(theme: string, osPrefersDark: boolean): boolean {
+  return theme === 'dark' || (theme === 'auto' && osPrefersDark);
+}
+
+/** The operating system's scheme now; light where `matchMedia` is missing. */
+export function osPrefersDark(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(DARK_QUERY).matches;
+}
+
+/** Calls back when the operating system's scheme changes; returns the unsubscribe. */
+export function watchOsScheme(onChange: (dark: boolean) => void): () => void {
+  if (typeof window.matchMedia !== 'function') {
+    return () => {};
+  }
+  const query = window.matchMedia(DARK_QUERY);
+  const listener = (e: MediaQueryListEvent): void => onChange(e.matches);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
+
 /** Naive UI's built-in dark base; light mode uses the library default. */
 export function baseTheme(dark: boolean): GlobalTheme | null {
   return dark ? darkTheme : null;
@@ -191,4 +217,14 @@ export function applyPalette(p: Palette, root: HTMLElement): void {
     '--k-mono': MONO,
   };
   Object.entries(vars).forEach(([name, value]) => root.style.setProperty(name, value));
+}
+
+/**
+ * Paints the chosen palette and tells the browser which scheme the page is in,
+ * so the scrollbars, form controls and the canvas behind the iframe agree with
+ * the colours.
+ */
+export function applyScheme(dark: boolean, root: HTMLElement): void {
+  applyPalette(dark ? DARK : LIGHT, root);
+  root.style.colorScheme = dark ? 'dark' : 'light';
 }

@@ -4,7 +4,7 @@ import {router} from './router';
 import {getSettings, loadSettings} from './api/settings';
 import {useAlerts} from './composables/useAlerts';
 import {loadLocale, preferredLanguage, t} from './i18n';
-import {applyPalette, DARK, LIGHT} from './theme';
+import {applyScheme, isDark, osPrefersDark} from './theme';
 import './styles.css';
 
 /**
@@ -20,11 +20,11 @@ async function bootstrap(): Promise<void> {
   ]);
   // Assistive technology and CJK font selection both read this.
   document.documentElement.lang = locale;
-  // 'fess' and 'light' are both the light palette; only 'dark' is not.
+  // 'fess' and 'light' are both the light palette; 'dark' is dark and 'auto'
+  // follows the operating system (App.vue keeps following it afterwards).
   const theme = getSettings().theme;
-  const dark = theme === 'dark';
   document.documentElement.dataset.kopfTheme = theme;
-  applyPalette(dark ? DARK : LIGHT, document.documentElement);
+  applyScheme(isDark(theme, osPrefersDark()), document.documentElement);
   createApp(App).use(router).mount('#app');
   if (!ok) {
     // Raised after mount so there is something on screen to raise it on. The

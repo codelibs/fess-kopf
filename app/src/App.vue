@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onBeforeUnmount, onMounted, watch} from 'vue';
+import {computed, onBeforeUnmount, onMounted, ref, watch} from 'vue';
 import {RouterView} from 'vue-router';
 import {NConfigProvider} from 'naive-ui';
 import AlertList from '@/components/AlertList.vue';
@@ -12,16 +12,35 @@ import {probeCapabilities} from '@/composables/useCapabilities';
 import {getSettings} from '@/api/settings';
 import {locale} from '@/i18n';
 import {NAIVE_LOCALES} from '@/i18n/naive';
-import {baseTheme, DARK, LIGHT, themeOverrides} from '@/theme';
+import {
+  applyScheme,
+  baseTheme,
+  DARK,
+  isDark,
+  LIGHT,
+  osPrefersDark,
+  themeOverrides,
+  watchOsScheme,
+} from '@/theme';
 
-const dark = computed(() => getSettings().theme === 'dark');
+const osDark = ref(osPrefersDark());
+const dark = computed(() => isDark(getSettings().theme, osDark.value));
 const theme = computed(() => baseTheme(dark.value));
 const overrides = computed(() => themeOverrides(dark.value ? DARK : LIGHT));
 const naiveLocale = computed(() => NAIVE_LOCALES[locale.value]);
 
 const {connected} = useCluster();
 
+let stopWatchingScheme = (): void => {};
+
+// A change of the operating system's scheme repaints the page, not only the
+// Naive UI components, because the layout layer reads the custom properties.
+watch(dark, (isNowDark) => applyScheme(isNowDark, document.documentElement));
+
 onMounted(() => {
+  stopWatchingScheme = watchOsScheme((isNowDark) => {
+    osDark.value = isNowDark;
+  });
   startPolling();
   // Once, beside the first poll rather than inside it: what a cluster can do
   // changes when a node restarts, not every refresh_rate.
@@ -36,7 +55,10 @@ watch(connected, (isConnected) => {
     void probeCapabilities();
   }
 });
-onBeforeUnmount(stopPolling);
+onBeforeUnmount(() => {
+  stopWatchingScheme();
+  stopPolling();
+});
 </script>
 
 <template>

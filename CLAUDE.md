@@ -204,7 +204,8 @@ app/
      was removed
    - `opensearch_root_path`: OpenSearch connection path
    - `with_credentials`: CORS credentials flag
-   - `theme`: UI theme (fess, light, dark)
+   - `theme`: UI theme (auto, fess, light, dark); `auto` follows the
+     operating system's colour scheme, as the Fess admin console does
    - `refresh_rate`: Cluster refresh interval in ms
 
 ### Serving constraints (these decide what a build may emit)
