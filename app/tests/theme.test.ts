@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {mount} from '@vue/test-utils';
+import {flushPromises, mount} from '@vue/test-utils';
+import {nextTick} from 'vue';
 import App from '@/App.vue';
 import {resetSettingsForTest} from '@/api/settings';
 import {resetCapabilitiesForTest} from '@/composables/useCapabilities';
@@ -107,7 +108,11 @@ describe('App with theme auto', () => {
     await router.isReady();
     const wrapper = mount(App, {global: {plugins: [router]}});
     set(true);
-    await Promise.resolve();
+    // Wait for the watcher's flush and for whatever it starts. One microtask is
+    // not enough: a repaint that lands a tick later would be missed, and this
+    // case would pass for an isDark that follows the system.
+    await nextTick();
+    await flushPromises();
     expect(document.documentElement.style.getPropertyValue('--k-canvas')).toBe('');
     wrapper.unmount();
   });
